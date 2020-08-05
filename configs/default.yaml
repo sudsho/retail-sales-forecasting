@@ -1,0 +1,23 @@
+# default config for retail-sales-forecasting
+data:
+  path: data/train.csv
+  store: 1
+  dept: 1
+
+model:
+  type: prophet           # prophet | sarima
+  horizon: 12             # forecast weeks
+  seasonality_mode: additive   # additive | multiplicative
+
+prophet:
+  yearly_seasonality: true
+  weekly_seasonality: false  # already weekly data
+  holidays_country: US
+
+sarima:
+  order: [1, 1, 1]
+  seasonal_order: [1, 1, 1, 52]
+
+eval:
+  cv_folds: 4
+  cv_horizon: 12
