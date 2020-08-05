@@ -1,0 +1,14 @@
+import pandas as pd
+
+
+def filter_store_dept(df, store, dept):
+    sub = df[(df['Store'] == store) & (df['Dept'] == dept)].copy()
+    sub = sub.sort_values('Date')
+    return sub
+
+
+def to_weekly_series(df):
+    """Return a (date, value) frame indexed by Date, weekly freq."""
+    s = df[['Date', 'Weekly_Sales']].set_index('Date')
+    s = s.asfreq('W-FRI')  # walmart dates are Fridays
+    return s
