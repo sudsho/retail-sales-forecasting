@@ -5,8 +5,10 @@ Run:
 """
 import streamlit as st
 import pandas as pd
+import plotly.graph_objects as go
 
 from src.load_data import load_walmart
+from src.preprocess import filter_store_dept, to_weekly_series, fill_missing
 
 
 st.set_page_config(page_title='Retail Sales Forecasting', layout='wide')
@@ -28,3 +30,11 @@ depts = sorted(df[df['Store'] == store]['Dept'].unique())
 dept = st.sidebar.selectbox('Dept', depts)
 
 st.write('Selected store={}, dept={}'.format(store, dept))
+
+sub = filter_store_dept(df, store, dept)
+s = fill_missing(to_weekly_series(sub)['Weekly_Sales'])
+
+fig = go.Figure()
+fig.add_trace(go.Scatter(x=s.index, y=s.values, mode='lines', name='actual'))
+fig.update_layout(title='Weekly Sales History', xaxis_title='Date', yaxis_title='Weekly Sales')
+st.plotly_chart(fig, use_container_width=True)
