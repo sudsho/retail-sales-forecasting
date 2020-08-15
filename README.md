@@ -17,16 +17,46 @@ Walmart Store Sales Forecasting (Kaggle).
 - ~3 years of weekly sales for 45 stores, 99 departments.
 - Features: Store, Dept, Date, Weekly_Sales, IsHoliday.
 - We pull a small slice of it (a few stores, a few departments) so the repo stays
-  small. Full dataset link is in the README.
+  small. See `data/README.md` for the kaggle link.
 
-## Plan
+## Approach
 
 - load + preprocess (resample to weekly, fill gaps, attach holidays)
-- Prophet model with seasonality_mode tunable
-- SARIMA via statsmodels
-- evaluate with rolling-origin CV (MAPE, RMSE, MAE)
+- Prophet model with `seasonality_mode` tunable (additive/multiplicative)
+- SARIMA via statsmodels: `(p,d,q) x (P,D,Q,52)`
+- evaluate with rolling-origin CV: MAPE, RMSE, MAE
 - Streamlit dashboard: pick store, pick dept, pick model, pick horizon, plot
+
+## Setup
+
+### conda (recommended for fbprophet)
+
+fbprophet 0.7.x requires pystan, which has been a build pain on pip especially
+on windows. Conda makes it easy:
+
+```
+conda create -n retailfc python=3.8
+conda activate retailfc
+conda install -c conda-forge fbprophet=0.7.1 pystan=2.19
+pip install -r requirements.txt
+```
+
+### pip only (linux/mac mostly)
+
+```
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+If pystan compile fails on pip, fall back to conda. This bit me twice.
+
+### Run the dashboard
+
+```
+streamlit run streamlit_app.py
+```
 
 ## Status
 
-WIP.
+WIP, more notes to come.
