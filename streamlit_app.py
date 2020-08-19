@@ -12,6 +12,7 @@ from src.preprocess import filter_store_dept, to_weekly_series, fill_missing, to
 from src.holidays_us import all_holidays
 from src import prophet_model
 from src import sarima_model
+from src.evaluate import mape, rmse, mae
 
 
 st.set_page_config(page_title='Retail Sales Forecasting', layout='wide')
@@ -48,8 +49,35 @@ fig.add_trace(go.Scatter(x=s.index, y=s.values, mode='lines', name='actual'))
 fig.update_layout(title='Weekly Sales History', xaxis_title='Date', yaxis_title='Weekly Sales')
 st.plotly_chart(fig, use_container_width=True)
 
+def show_holdout_metrics(s, model_type, horizon, seasonality_mode):
+    """Backtest on the last `horizon` weeks: train on the rest, predict, score."""
+    if len(s) <= horizon + 8:
+        st.warning('series too short for holdout')
+        return
+    train = s.iloc[:-horizon]
+    test = s.iloc[-horizon:]
+    if model_type == 'Prophet':
+        years = list(range(train.index[0].year, train.index[-1].year + 3))
+        hols = all_holidays(years)
+        m, fcst = prophet_model.fit_predict(
+            to_prophet_frame(train),
+            horizon=horizon,
+            seasonality_mode=seasonality_mode,
+            holidays=hols,
+        )
+        pred = fcst['yhat'].values[-horizon:]
+    else:
+        res, fcst = sarima_model.fit_predict(train, horizon=horizon)
+        pred = fcst['yhat'].values
+    c1, c2, c3 = st.columns(3)
+    c1.metric('MAPE %', '{:.2f}'.format(mape(test.values, pred)))
+    c2.metric('RMSE',   '{:.0f}'.format(rmse(test.values, pred)))
+    c3.metric('MAE',    '{:.0f}'.format(mae(test.values, pred)))
+
+
 if run:
     st.info('Fitting {} ...'.format(model_type))
+    show_holdout_metrics(s, model_type, horizon, seasonality_mode)
     if model_type == 'Prophet':
         years = list(range(s.index[0].year, s.index[-1].year + 3))
         hols = all_holidays(years)
