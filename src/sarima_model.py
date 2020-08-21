@@ -1,7 +1,14 @@
 """SARIMA wrapper using statsmodels."""
+import warnings
+
 import numpy as np
 import pandas as pd
 from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+# statsmodels emits a lot of convergence warnings for retail series; silence the worst.
+warnings.filterwarnings('ignore', message='Maximum Likelihood optimization failed')
+warnings.filterwarnings('ignore', message='Non-stationary starting autoregressive parameters')
+warnings.filterwarnings('ignore', message='Non-invertible starting MA parameters')
 
 
 def fit_predict(s, horizon=12, order=(1,1,1), seasonal_order=(1,1,1,52)):
