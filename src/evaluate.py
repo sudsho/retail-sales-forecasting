@@ -36,8 +36,12 @@ def rolling_origin_cv(series, horizon, n_folds, predict_fn):
     n = len(series)
     if n_folds < 1:
         raise ValueError('n_folds must be >= 1')
+    if n < horizon * 4:
+        raise ValueError('series too short (n={}, horizon={})'.format(n, horizon))
     # leave at least 50% of the series for the smallest training window
     min_train = max(int(n * 0.5), horizon * 3)
+    if min_train >= n - horizon:
+        min_train = n - horizon - 1
     starts = np.linspace(min_train, n - horizon, n_folds).astype(int)
     out = {'mape': [], 'rmse': [], 'mae': []}
     for cut in starts:

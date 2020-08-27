@@ -32,6 +32,12 @@ def test_mae_simple():
     assert mae([1, 2, 3], [2, 2, 4]) == pytest.approx(2.0 / 3.0)
 
 
+def test_rolling_origin_cv_short_series_raises():
+    s = pd.Series(range(10), index=pd.date_range('2020-01-03', periods=10, freq='W-FRI'))
+    with pytest.raises(ValueError):
+        rolling_origin_cv(s, horizon=12, n_folds=3, predict_fn=lambda t, h: [0]*h)
+
+
 def test_rolling_origin_cv_runs():
     rng = np.random.default_rng(0)
     s = pd.Series(rng.normal(100, 5, size=104), index=pd.date_range('2018-01-05', periods=104, freq='W-FRI'))
