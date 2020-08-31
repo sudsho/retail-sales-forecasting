@@ -20,7 +20,7 @@ st.title('Retail Sales Forecasting')
 st.write('Compare Prophet vs SARIMA on Walmart store sales.')
 
 
-@st.cache
+@st.cache(allow_output_mutation=True)
 def get_data():
     return load_walmart()
 

@@ -1,4 +1,6 @@
-# fbprophet 0.7 needs gcc/g++ + a stan compile. miniconda image keeps this sane.
+# fbprophet 0.7 needs gcc/g++ + a pystan compile.
+# pip install fbprophet from scratch is fragile, so use conda-forge binary.
+# miniconda image keeps the runtime container small enough.
 FROM continuumio/miniconda3:4.8.2
 
 WORKDIR /app
