@@ -143,3 +143,28 @@ the time, on linux it works but takes a few minutes, on mac you need
 `xcode-select --install` first. Conda-forge ships a precompiled binary so the
 conda path is the fastest. The Dockerfile uses miniconda for the same reason.
 This was the single biggest time sink on the project.
+
+## Deploy notes
+
+### Heroku
+
+```
+heroku create retail-sales-forecasting
+heroku buildpacks:add --index 1 heroku-community/apt
+heroku buildpacks:add --index 2 heroku/python
+git push heroku main
+```
+
+The Aptfile installs `build-essential` so heroku can build pystan. First push
+takes ~10-12 minutes. Subsequent pushes are quick if requirements don't move.
+
+### Docker (any host)
+
+```
+docker build -t retail-sales-forecasting .
+docker run -p 8501:8501 retail-sales-forecasting
+```
+
+## License
+
+MIT, see LICENSE.
