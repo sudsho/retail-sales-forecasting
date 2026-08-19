@@ -1,6 +1,19 @@
 import pandas as pd
+import pytest
 
-from src.holidays_us import us_federal_holidays, all_holidays, WALMART_KEY_WEEKS
+from src.holidays_us import (
+    us_federal_holidays,
+    all_holidays,
+    WALMART_KEY_WEEKS,
+    HAS_HOLIDAYS,
+)
+
+# The `holidays` package is an optional dependency (Prophet path only). Skip the
+# federal-holiday assertions when it is not installed so the suite stays green
+# in a minimal offline environment.
+pytestmark = pytest.mark.skipif(
+    not HAS_HOLIDAYS, reason="optional 'holidays' package not installed"
+)
 
 
 def test_federal_has_independence_day():

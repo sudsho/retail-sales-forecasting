@@ -1,10 +1,27 @@
-"""US holidays for prophet, plus the four walmart-specific markdown weeks."""
+"""US holidays for prophet, plus the four walmart-specific markdown weeks.
+
+The `holidays` package is optional. It is only needed for the Prophet path
+(federal-holiday regressors). The offline baseline forecaster does not use it,
+so we guard the import and fail loudly only if someone actually asks for the
+federal holidays without the package installed.
+"""
 import pandas as pd
-import holidays
+
+try:
+    import holidays
+    HAS_HOLIDAYS = True
+except ImportError:  # pragma: no cover - optional dependency
+    holidays = None
+    HAS_HOLIDAYS = False
 
 
 def us_federal_holidays(years):
     """Return a DataFrame in prophet's expected format for US federal holidays."""
+    if not HAS_HOLIDAYS:
+        raise ImportError(
+            "the 'holidays' package is required for federal-holiday regressors; "
+            "install it with `pip install holidays` (not needed for the offline smoke)"
+        )
     h = holidays.UnitedStates(years=years)
     rows = []
     for d, name in sorted(h.items()):

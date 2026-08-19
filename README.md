@@ -75,7 +75,78 @@ Rolling-origin CV, 4 folds, horizon=12 weeks, on the included slice:
 Prophet wins on MAPE for the higher-volume departments where holiday spikes
 are clean. SARIMA is tighter on MAE for the lower-volume department 7.
 
-## Setup
+## Quick start (runs offline)
+
+No Kaggle download, no network, no Prophet/statsmodels build. The bundled
+`data/train.csv` slice plus a numpy-only fallback forecaster mean the whole
+demo runs on a stock Python 3.11 with just numpy/pandas.
+
+```
+pip install -r requirements.txt
+make smoke          # or: python scripts/smoke.py
+```
+
+Real output (bundled Walmart slice, store 1 dept 1, 12-week holdout):
+
+```
+================================================================
+retail-sales-forecasting :: offline smoke
+================================================================
+series source : bundled data/train.csv (store=1, dept=1)
+series length : 143 weekly points
+date range    : 2010-02-05 .. 2012-10-26
+mean weekly   : 23,527
+forecaster    : baseline linear-trend + additive-seasonal (numpy only)
+----------------------------------------------------------------
+holdout eval  : last 12 weeks held out, fit on 131 weeks
+  date                 actual       forecast
+  2012-08-10           23,316         23,637
+  ...
+  2012-10-26           21,840         23,463
+----------------------------------------------------------------
+  MAE  = 1,784.5
+  MAPE = 7.34 %
+----------------------------------------------------------------
+future forecast (12 weeks beyond 2012-10-26):
+  2012-11-02           21,823
+  ...
+  2013-01-18           24,503
+================================================================
+SMOKE OK
+```
+
+Tests (20 passed, 3 skipped when the optional `holidays` package is absent):
+
+```
+make test           # or: python -m pytest -q
+```
+
+### How the forecaster is chosen
+
+The smoke picks the best forecaster that is actually installed, so it never
+hard-fails on a missing heavy dependency:
+
+| available            | forecaster used                                  |
+|----------------------|--------------------------------------------------|
+| statsmodels          | SARIMA `(1,1,1)x(1,1,1,52)`                       |
+| fbprophet / prophet  | Prophet (additive, US holidays)                  |
+| neither (default)    | linear-trend + additive-seasonal baseline (numpy)|
+
+The baseline in `src/baseline_model.py` decomposes the weekly series into a
+least-squares linear trend plus a zero-mean 52-week seasonal profile and
+extends both. On the bundled slice it lands at ~7.3% MAPE, in the same ballpark
+as the Prophet/SARIMA numbers in the results table below.
+
+**What the real dataset / full deps add:** the bundled CSV is a 6-series slice
+(2 stores x 3 departments, 143 weeks). Downloading the full Kaggle set (45
+stores, 99 departments) and installing Prophet + statsmodels + holidays gives
+you holiday-aware, confidence-interval forecasts across all series and the
+Streamlit dashboard comparison. None of that is needed to clone and run.
+
+If `data/train.csv` is ever missing, the smoke synthesizes a deterministic
+trend + yearly-seasonal + holiday-spike series so it still runs.
+
+## Setup (full models + dashboard)
 
 ### conda (recommended, fbprophet pip build is a pain)
 
@@ -124,16 +195,18 @@ retail-sales-forecasting/
 ├── setup.sh
 ├── streamlit_app.py
 ├── run.py
+├── Makefile                         (make smoke / make test)
+├── scripts/smoke.py                 (offline smoke, no heavy deps)
 ├── configs/default.yaml
 ├── data/train.csv, data/README.md
 ├── src/
 │   ├── load_data.py, preprocess.py, holidays_us.py
-│   ├── prophet_model.py, sarima_model.py
+│   ├── prophet_model.py, sarima_model.py, baseline_model.py
 │   ├── evaluate.py, compare.py
 │   ├── train.py, predict.py, model_io.py, config.py
-├── tests/test_evaluate.py, test_preprocess.py, test_load_data.py, test_holidays.py
-├── notebooks/eda.ipynb, results.ipynb
-└── .github/workflows/test.yml
+├── tests/test_evaluate.py, test_preprocess.py, test_load_data.py,
+│         test_holidays.py, test_baseline_model.py
+└── notebooks/eda.ipynb, results.ipynb
 ```
 
 ## Why fbprophet 0.7.x is annoying

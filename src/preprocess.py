@@ -18,9 +18,9 @@ def to_weekly_series(df):
 def fill_missing(s, method='ffill'):
     """Fill any gaps in a weekly series."""
     if method == 'ffill':
-        return s.fillna(method='ffill').fillna(method='bfill')
+        return s.ffill().bfill()
     if method == 'interp':
-        return s.interpolate(method='linear').fillna(method='bfill')
+        return s.interpolate(method='linear').bfill()
     raise ValueError('unknown method: %s' % method)
 
 

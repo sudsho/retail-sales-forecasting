@@ -1,11 +1,21 @@
-pandas==1.1.0
-numpy==1.19.1
-statsmodels==0.12.0
-fbprophet==0.7.1
-holidays==0.10.3
-streamlit==0.66.0
-plotly==4.9.0
-scikit-learn==0.23.2
-joblib
-pytest
+# Core deps for the offline smoke + tests (install cleanly on Python 3.11).
+# The offline forecaster uses only numpy/pandas, so this is all you need to
+# clone and run `make smoke` / `pytest`.
+numpy
+pandas
+scikit-learn
 pyyaml
+pytest
+joblib
+
+# Optional deps for the "full" models and dashboard. These are NOT required for
+# the offline smoke and are guarded at import time. fbprophet in particular is a
+# pain to build (see README); install what you need:
+#
+#   pip install statsmodels holidays        # SARIMA path + holiday regressors
+#   pip install streamlit plotly            # the dashboard
+#   pip install prophet                     # Prophet path (modern successor to fbprophet)
+#
+# The original project pinned pandas==1.1.0 / numpy==1.19.1 / fbprophet==0.7.1 /
+# statsmodels==0.12.0 etc. Those pins do not install on Python 3.11; they are
+# left out on purpose so the repo runs on a current interpreter.
